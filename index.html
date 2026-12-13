@@ -53,7 +53,8 @@
     color: #fff; font-size: 12px; font-weight: 800;
   }
   .label { text-align: left; white-space: nowrap; }
-  .arrow { display: none; }  footer { margin-top: 36px; font-size: 12px; color: #999; }
+  .arrow { display: none; }  .count { margin-left: auto; padding-left: 8px; font-size: 12px; font-weight: 500; color: #999; white-space: nowrap; }
+  footer { margin-top: 36px; font-size: 12px; color: #999; }
 </style>
 </head>
 <body>
@@ -86,5 +87,45 @@
 
     <footer>© 마리뷰픽셀</footer>
   </div>
+<script>
+(function () {
+  // 링크별 클릭 수: Vercel의 /api/clicks 가 MongoDB Atlas에 저장합니다
+  var API = location.hostname.endsWith('vercel.app')
+    ? '/api/clicks'
+    : 'https://mariview-linktree.vercel.app/api/clicks';
+  var cards = document.querySelectorAll('.links .card');
+  var counts = {};
+  function render() {
+    cards.forEach(function (a) {
+      a.querySelector('.count').textContent = (counts[a.getAttribute('href')] || 0) + '회';
+    });
+  }
+  cards.forEach(function (a) {
+    var s = document.createElement('span');
+    s.className = 'count';
+    s.textContent = '0회';
+    a.appendChild(s);
+    a.addEventListener('click', function () {
+      var href = a.getAttribute('href');
+      counts[href] = (counts[href] || 0) + 1;
+      render();
+      fetch(API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({ href: href }),
+        keepalive: true
+      }).catch(function () {});
+    });
+  });
+  fetch(API)
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      var c = d.counts || {};
+      Object.keys(c).forEach(function (k) { counts[k] = Math.max(counts[k] || 0, c[k]); });
+      render();
+    })
+    .catch(function () {});
+})();
+</script>
 </body>
 </html>

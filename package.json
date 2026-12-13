@@ -1,0 +1,7 @@
+{
+  "name": "mariview-linktree",
+  "private": true,
+  "dependencies": {
+    "mongodb": "^6.10.0"
+  }
+}
